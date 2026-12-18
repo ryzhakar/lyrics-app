@@ -2,9 +2,10 @@
 FROM python:3.11-slim AS base
 WORKDIR /app
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
+RUN apt-get update && apt-get install -y --no-install-recommends curl && rm -rf /var/lib/apt/lists/*
 RUN pip install --no-cache-dir uv
 COPY pyproject.toml uv.lock ./
-RUN uv pip install --system -r <(uv pip compile pyproject.toml)
+RUN uv export --frozen --no-dev --no-emit-project -o requirements.lock && uv pip install --system -r requirements.lock
 COPY . .
 
 FROM base AS run
